@@ -1439,6 +1439,34 @@ var getContext = function(display, infos, curLevel) {
                failureContainersFilled: "Aún hay conos en lugares incorrectos."
             }
          }
+      },
+      exploration: {
+         fr: {
+            label: {
+               withdrawObject: "ramasser la pierre",
+               onObject: "sur une pierre",
+               onContainer: "sur une case marquée"
+            },
+            code: {
+               withdrawObject: "ramasserPierre",
+               onObject: "surPierre",
+               onContainer: "surCaseMarquee"
+            },
+            description: {
+               dropObject: "ramasserPierre() ramasse la pierre sur la case du robot",
+               onObject: "surPierre() indique s'il y a une pierre sur la case du robot",
+               onContainer: "surCaseMarquee() indique si le robot est sur une case marquée"
+            },
+            messages: {
+               failureDropObject: "Il y a déjà une balise ici !",
+               successBothReachAndCollect: "Bravo, le robot a rempli sa mission !",
+               successReachExit: "Bravo, le robot a rempli sa mission !",
+               successContainersFilled: "Bravo, le robot a rempli sa mission !",
+               failureReachExit: "Le robot n'a pas rejoint la fusée.",
+               failurePickedAllWithdrawables : "Il reste une ou plusieurs pierres à ramasser.",
+               failureContainersFilledLess : "Il manque une ou plusieurs balises."
+            }
+         },
       },   
       flowers: {
          fr: {
@@ -4699,6 +4727,80 @@ es: {
          checkEndCondition: robotEndConditions.checkReachExit
 
       },
+      exploration: {
+         newBlocks: [
+            {
+               name: "dropTag",
+               strings: {
+                  fr: {
+                    label: "déposer une balise",
+                    code: "deposerBalise",
+                    description: "deposerBalise(): Le robot dépose une balise sur la case."
+                  },
+                  en: {
+                     label: "drop tag",
+                     code: "dropTag",
+                     description: "dropTag(): The robot drop a tag on the cell."
+                  }
+                },
+               category: "robot",
+               type: "actions",
+               block: { name: "dropTag" },
+               func: function(callback) {
+                  var coords = {row: this.getRobot().row, col: this.getRobot().col};
+                  if(this.getItemsOn(coords.row, coords.col, function(item) { return item.isTag === true; }).length != 0) {
+                     this.leave(window.languageStrings.messages.failureDropObject);
+                  }
+                  this.dropObject({type: "tag"}, coords);
+                  this.callCallback(callback);
+               }
+             },
+             {
+               name: "withdrawStone",
+               strings: {
+                  fr: {
+                    label: "ramasser une pierre",
+                    code: "ramasserPierre",
+                    description: "ramasserPierre(): Le robot ramasse la pierre qui est sur la case du robot."
+                  },
+                  en: {
+                     label: "withdraw stone",
+                     code: "withdrawStone",
+                     description: "withdrawStone(): The robot collects the stone on the cell."
+                  }
+                },
+               category: "robot",
+               type: "actions",
+               block: { name: "withdrawStone" },
+               func: function(callback) {
+                  this.withdraw(function(obj) { return obj.type === "stone"; });
+                  this.waitDelay(callback);
+               }
+             }
+         ],
+         bagInit: {
+            count: 200,
+            type: "tag"
+         },
+         backgroundColor: "#e59349",
+         borderColor: "#a2540f",
+         itemTypes: {
+            exploration_robot: { img: "exploration_robot.png", side: 70, nbStates: 1, isRobot: true,  offsetX: -5, offsetY: 5, zOrder: 2 },
+            crater: { num: 3, img: "crater.png", side: 60, isObstacle: true, zOrder: 0 },
+            stone: { num: 4, img: "stone.png", side: 60, isWithdrawable: true, zOrder: 1 },
+            rocket: { num: 5, img: "exploration_rocket.png", side: 60, isExit: true, zOrder: 1 },
+            marker: { num: 6, img: "marker_planet.png", side: 60, isContainer: true, containerFilter: function(item) {return item.type === "tag";}, zOrder: 0 },
+            tag: { num: 7, img: "tag.png", side: 60, isWithdrawable: true, isTag: true, isObstacle: true, zOrder: 1 },
+         },
+
+         checkEndCondition: function(context, lastTurn) {
+            return robotEndConditions.checkReachCollectContainersFilled(context, lastTurn, {
+               collectTypes: ["stone"],
+               containerItemTypes: ["tag"],
+               requireExit: true
+            });
+         }
+      },
       fishing: {
          backgroundColor: "#57b8bf",
          borderColor: "#489a9c",
@@ -7456,6 +7558,87 @@ var robotEndConditions = {
       if(lastTurn) {
          context.success = false;
          throw(window.languageStrings.messages.failureLights);
+      }
+   },
+   checkReachCollectContainersFilled: function(context, lastTurn, options) {
+      options = options || {};
+      var collectTypes = options.collectTypes || [];
+      var containerItemTypes = options.containerItemTypes || [];
+      var requireExit = options.requireExit !== undefined ? options.requireExit : true;
+
+      var hasCollectFilter = collectTypes.length > 0;
+      var hasContainerFilter = containerItemTypes.length > 0;
+
+      var isCollectType = function(obj) {
+         return hasCollectFilter && collectTypes.indexOf(obj.type) !== -1;
+      };
+      var isContainerItemType = function(obj) {
+         return hasContainerFilter && containerItemTypes.indexOf(obj.type) !== -1;
+      };
+      var isAllowedInBag = function(obj) {
+         return isCollectType(obj) || isContainerItemType(obj);
+      };
+
+      // 1. Vérifie qu'aucun objet non autorisé n'a été ramassé dans le sac
+      if (hasCollectFilter || hasContainerFilter) {
+         for (var i = 0; i < context.bag.length; i++) {
+            if (!isAllowedInBag(context.bag[i])) {
+               context.success = false;
+               throw(window.languageStrings.messages.failureUnfilteredObject);
+            }
+         }
+      }
+
+      // 2. Vérifie les objets restants à collecter et le remplissage des conteneurs
+      var itemsRemaining = false;
+      var containersIncomplete = false;
+
+      for (var row = 0; row < context.nbRows; row++) {
+         for (var col = 0; col < context.nbCols; col++) {
+            if (hasCollectFilter && context.hasOn(row, col, function(obj) {
+               return obj.isWithdrawable === true && isCollectType(obj);
+            })) {
+               itemsRemaining = true;
+            }
+
+            if (hasContainerFilter) {
+               var containers = context.getItemsOn(row, col, function(obj) {
+                  return obj.isContainer === true && !obj.isFake;
+               });
+               for (var c = 0; c < containers.length; c++) {
+                  var container = containers[c];
+                  var expectedCount = container.containerSize !== undefined ? container.containerSize : 1;
+                  var matchingItems = context.getItemsOn(row, col, function(obj) {
+                     return obj.isWithdrawable === true && isContainerItemType(obj);
+                  });
+                  if (matchingItems.length < expectedCount) {
+                     containersIncomplete = true;
+                  }
+               }
+            }
+         }
+      }
+
+      // 3. Vérifie la position de sortie si requise
+      var onExit = requireExit ? context.isOn(function(obj) { return obj.isExit === true; }) : true;
+
+      if (onExit && !itemsRemaining && !containersIncomplete) {
+         context.success = true;
+         var successMsg = requireExit
+            ? (window.languageStrings.messages.successBothReachAndCollect || window.languageStrings.messages.successReachExit)
+            : (window.languageStrings.messages.successContainersFilled || window.languageStrings.messages.successReachExit);
+         throw(successMsg);
+      }
+
+      if (lastTurn) {
+         context.success = false;
+         if (requireExit && !onExit) {
+            throw(window.languageStrings.messages.failureReachExit);
+         }
+         if (itemsRemaining) {
+            throw(window.languageStrings.messages.failurePickedAllWithdrawables);
+         }
+         throw(window.languageStrings.messages.failureContainersFilledLess || window.languageStrings.messages.failureContainersFilled);
       }
    }
 };
