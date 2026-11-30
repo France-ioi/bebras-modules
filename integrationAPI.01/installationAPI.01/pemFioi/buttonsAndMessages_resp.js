@@ -1656,6 +1656,12 @@ window.displayHelper = {
          }else{
             $('#zone_1 > .consigne').css('margin-top','20px');
          }
+         if(this.tabsWhenTooSmall && this.layout == 1){
+            // a statement taller than its zone (e.g. a longer translation)
+            // would run under the buttons bar, out of reach: let it scroll
+            var consigneOuterH = $('#zone_1 > .consigne').outerHeight(true);
+            $('#zone_1').css('overflow-y', consigneOuterH > zone1H + 1 ? 'auto' : 'visible');
+         }
       }else{
          $('#zone_1 > .consigne').css('margin-top','20px');
          if($("#zone_1 .consigne #example").length > 0){ // fix example bug in layout 2

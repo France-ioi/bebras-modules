@@ -599,6 +599,36 @@ h1 .stars {
    right: 7px;
 }
 
+/* Right-to-left pages (<html dir="rtl">, e.g. Arabic): the error banner
+   starts on the right, its icon and close cross are mirrored, and when it is
+   long the buttons move away from it, to the left. */
+[dir=rtl] #error {
+   left: auto;
+   right: 0;
+   padding: 10px 20px 10px 30px;
+}
+
+[dir=rtl] #error i:first-of-type {
+   margin-right: 0;
+   margin-left: 10px;
+}
+
+[dir=rtl] #error i:last-of-type {
+   right: auto;
+   left: 7px;
+}
+
+[dir=rtl] #displayHelperAnswering.forceRight {
+   right: auto;
+   left: 0;
+   border-radius: 0 10px 0 0;
+}
+
+[dir=rtl] #displayHelper_validate>div {
+   margin-right: 0;
+   margin-left: 10px;
+}
+
 /**************************************************************/
 #choose-view {
    margin-bottom: 1em;
