@@ -1967,14 +1967,14 @@ window.displayHelper = {
          self.stopShowingResult();
          if ($('#tab_' + newLevel).hasClass('lockedLevel')) {
             if(window.location.protocol == 'file:') {
-               self.showPopupMessage(self.strings.lockedLevelDev, 'tab', self.strings.alright, reload);
+               self.showPopupMessage(self.strings.lockedLevelDev, 'tab', self.strings.alright, reloadAndLayout);
             } else {
                self.showPopupMessage(self.strings.lockedLevel, 'lock');
             }
          } else if (!self.hasSolution) {
             if ($('#tab_' + newLevel).hasClass('uselessLevel') && self.levelsScores[newLevel] < self.levelsMaxScores[newLevel]) {
                var popupType = (self.responsive) ? "blanket" : "tab";
-               self.showPopupMessage(self.strings.harderLevelSolved, popupType, self.strings.showLevelAnyway, reload, null, "warning");
+               self.showPopupMessage(self.strings.harderLevelSolved, popupType, self.strings.showLevelAnyway, reloadAndLayout, null, "warning");
             } else if (newLevel == 'hard' && self.neverHadHard) {
                var hardVersionKey = "levelVersionName_hard";
                var easyVersionKey = "levelVersionName_easy";
@@ -1986,7 +1986,7 @@ window.displayHelper = {
                'tab',
                   self.strings.illKeepThatInMind, function() {
                      self.neverHadHard = false;
-                     reload();
+                     reloadAndLayout();
                   }
                );
             }
@@ -2004,6 +2004,14 @@ window.displayHelper = {
             task.reloadAnswerObject(answer);
             if(callback) { callback(); }
          }
+      };
+
+      var reloadAndLayout = function() {
+         reload(function() {
+            if(displayHelper.responsive && displayHelper.tabsWhenTooSmall){
+               displayHelper.updateLayout();
+            }
+         });
       };
 
       reload(afterReload);
