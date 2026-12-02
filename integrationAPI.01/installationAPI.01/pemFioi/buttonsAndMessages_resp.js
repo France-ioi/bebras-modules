@@ -1637,6 +1637,11 @@ window.displayHelper = {
    },
 
    centerInstructions: function() {
+      if(this.tabsWhenTooSmall && !(this.sideZoneEnabled && this.layout == 1)){
+         // the side margins first: they change the width of the text, so its height
+         // (when the previous layout left other margins, e.g. on the first load)
+         this.setInstructionsSideMargins();
+      }
       if(this.layout != 2){
          $('#zone_1 > .consigne #text').css('max-width','');
             if(this.sideZoneEnabled && this.layout == 1){
@@ -1670,6 +1675,12 @@ window.displayHelper = {
             $('#zone_1 .consigne #text').css('max-width',(w - 80 - exW)+'px');
          }
       }
+      if(!this.tabsWhenTooSmall){
+         this.setInstructionsSideMargins();
+      }
+   },
+
+   setInstructionsSideMargins: function() {
       if(this.layout == 1){   // so that instructions and task are displayed with 3 equal margins
          var taskMarginR = $("#taskCont").css("marginRight");
          taskMarginR = taskMarginR.replace("px","");
