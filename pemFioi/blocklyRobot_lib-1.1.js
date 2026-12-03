@@ -4759,7 +4759,7 @@ es: {
                name: "withdrawStone",
                strings: {
                   fr: {
-                    label: "ramasser une pierre",
+                    label: "ramasser la pierre",
                     code: "ramasserPierre",
                     description: "ramasserPierre(): Le robot ramasse la pierre qui est sur la case du robot."
                   },
