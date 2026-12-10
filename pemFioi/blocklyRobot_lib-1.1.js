@@ -1051,6 +1051,30 @@ var getContext = function(display, infos, curLevel) {
             }
          }  
       },
+      bridges: {
+         fr: {
+            label: {
+               withdrawObject: "ramasser les pièces",
+               onObject: "sur des pièces"
+            },
+            code: {
+               withdrawObject: "ramasserPieces",
+               onObject: "surPieces"
+            },
+            description: {
+               withdrawObject: "ramasserPieces() ramasse les pièces sur la case du robot",
+               onObject: "surPieces() indique s'il y a des pièces sur la case du robot"
+            },
+            messages: {
+                successReachExit: "Le coffre est rempli de pièces d'or !",
+                successBothReachAndCollect: "Le coffre est rempli de pièces d'or !",
+                obstacle: "Le robot va tomber dans l'eau, ou il essaie de foncer sur un rocher !",
+                failureDropPlatform: "Votre robot ne peut pas construire de pont ici, la case est déjà occupée.",
+                failureReachExit: "Votre robot n'a pas atteint le coffre.",
+                failurePickedAllWithdrawables: "Il reste des pièces à ramasser !",       
+            }
+         }
+      },
       cards: {
          fr: {
             label: {
@@ -1453,7 +1477,7 @@ var getContext = function(display, infos, curLevel) {
                onContainer: "surCaseMarquee"
             },
             description: {
-               dropObject: "ramasserPierre() ramasse la pierre sur la case du robot",
+               withdrawObject: "ramasserPierre() ramasse la pierre sur la case du robot",
                onObject: "surPierre() indique s'il y a une pierre sur la case du robot",
                onContainer: "surCaseMarquee() indique si le robot est sur une case marquée"
             },
@@ -4709,23 +4733,50 @@ es: {
                   var coords = context.coordsInFront();
                   this.callCallback(callback, this.hasOn(coords.row, coords.col, function(item) { return ((item.isObstacle === true) && (item.isOccupied === false)); }));
                }
+            },
+            {
+               name: "reefsAhead",
+               strings: {
+                  fr: {
+                     label: "rochers devant",
+                     code: "rochersDevant",
+                     description: "rochersDevant(): indique s'il y a des rochers sur la case devant le robot"
+                  },
+                  en: {
+                     label: "reefs ahead",
+                     code: "reefsAhead",
+                     description: "waterAhead(): indicates whether there is reefs in front of the robot"
+                  }
+               },
+               category: "robot",
+               type: "sensors",
+               block: { name: "reefsAhead", yieldsValue: 'bool' },
+               func: function(callback) {
+                  var coords = context.coordsInFront();
+                  this.callCallback(callback, this.hasOn(coords.row, coords.col, function(item) { return ((item.isObstacle === true) && (item.isOccupied === true)); }));
+               }
             }
          ],
 
          backgroundColor: "#5cb1d6",
          borderColor: "#fff",
          itemTypes: {
-            green_robot: { img: "green_robot.png", side: 70, nbStates: 9, isRobot: true, offsetX: -5, offsetY: 5, zOrder: 3 },
-            treasure: { num: 2, img: "treasure.png", side: 70, isExit: true, isOccupied: true, offsetX: -5, zOrder: 0},
+            bridge_robot: { img: "bridge_robot.png", side: 70, nbStates: 9, isRobot: true, offsetX: -5, offsetY: 5, zOrder: 4 },
+            treasure: { num: 2, img: "treasure.png", side: 70, isExit: true, isOccupied: true, offsetX: -5, zOrder: 1},
             water : { num: 1, side: 60, isObstacle: true, isOccupied: false, zOrder: 0 },
-            island : { num: 3, img: "island.png", side: 60, isOccupied: true, zOrder: 0 },
+            island : { num: 3, img: "bridges_island.png", side: 60, isOccupied: true, zOrder: 0 },
             bridge: { num: 4, img: "bridge.png", side: 60, isOccupied: true, zOrder: 2 },
             wave : { num: 5, img: "wave.png", side: 60, zOrder: 0},
-            obstacle : { num: 6, img: "obstacle.png", side: 60, isObstacle: true, isOccupied: true, zOrder: 0 },
-            mask: {num: 7, img: "mask.png", side: 60, isMask: true, zOrder: 2 },
+            obstacle : { num: 6, img: "lake_reef.png", side: 60, isObstacle: true, isOccupied: true, zOrder: 0 },
+            mask: {num: 7, img: "mask.png", side: 60, isMask: true, zOrder: 3 },
+            coins: {num: 8, img: "coins.png", side: 60, isWithdrawable: true, zOrder: 2 },
          },
-         checkEndCondition: robotEndConditions.checkReachExit
-
+         checkEndCondition: function(context, lastTurn) {
+            return robotEndConditions.checkReachCollectContainersFilled(context, lastTurn, {
+               collectTypes: ["coins"],
+               requireExit: true
+            });
+         }
       },
       exploration: {
          newBlocks: [
@@ -6807,6 +6858,22 @@ es: {
 
       if(context.display) {
          item.element.remove();
+      }
+   };
+
+   context.destroyMask = function(row, col) {
+      var masks = context.getItemsOn(row, col, function(obj) { return obj.isMask === true; });
+      
+      for(var iMask = 0;iMask < masks.length;iMask++) {
+          context.destroy(masks[iMask]);
+      }
+   };
+
+   context.destroyMasks = function() {
+      for(var row = 0;row < context.nbRows;row++) {
+         for(var col = 0;col < context.nbCols;col++) {
+            context.destroyMask(row, col);
+         }
       }
    };
    

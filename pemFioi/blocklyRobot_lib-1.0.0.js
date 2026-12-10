@@ -4601,7 +4601,7 @@ var getContext = function(display, infos, curLevel) {
          backgroundColor: "#5cb1d6",
          borderColor: "#fff",
          itemTypes: {
-            green_robot: { img: "green_robot.png", side: 70, nbStates: 9, isRobot: true, offsetX: -5, offsetY: 5, zOrder: 3 },
+            bridge_robot: { img: "bridge_robot.png", side: 70, nbStates: 9, isRobot: true, offsetX: -5, offsetY: 5, zOrder: 3 },
             treasure: { num: 2, img: "treasure.png", side: 70, isExit: true, isOccupied: true, offsetX: -5, zOrder: 0},
             water : { num: 1, side: 60, isObstacle: true, isOccupied: false, zOrder: 0 },
             island : { num: 3, img: "island.png", side: 60, isOccupied: true, zOrder: 0 },  
