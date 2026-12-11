@@ -2617,7 +2617,7 @@ var getContext = function(display, infos, curLevel) {
                failureContainersFilled: "Your robot did not paint the correct cells.",
                failureContainersFilledLess: "Your robot did not paint all the marked cells.",
                failureContainersFilledLessSingular: "Your robot did not paint the cell.",
-               failureContainersFilledBag: "Your robot did not place all the objects",
+               failureContainersFilledBag: "Your robot did not place all the objects"
              }
          },
          nl: {
@@ -5185,6 +5185,9 @@ es: {
             block: { name: "dropBlack" },
             func: function(callback) {
                 var coords = { row: this.getRobot().row, col: this.getRobot().col };
+                if (this.hasOn(coords.row, coords.col, function(obj) { return obj.isPaint === true; })) {
+                   throw(window.languageStrings.messages.failureRewrite);
+                }
                 this.destroyMask(coords.row, coords.col);
                 this.dropObject({ type: "paint_black" }, coords);
                 this.callCallback(callback);
@@ -5204,6 +5207,9 @@ es: {
             block: { name: "dropWhite" },
             func: function(callback) {
                 var coords = { row: this.getRobot().row, col: this.getRobot().col };
+                if (this.hasOn(coords.row, coords.col, function(obj) { return obj.isPaint === true; })) {
+                   throw(window.languageStrings.messages.failureRewrite);
+                }
                 this.destroyMask(coords.row, coords.col);
                 this.dropObject({ type: "paint_white" }, coords);
                 this.callCallback(callback);
@@ -5271,6 +5277,8 @@ es: {
             paint_black: { img: "paint_black.png", side: 60, isWithdrawable: true, zOrder: 1 },
             paint_white: { img: "paint_white.png", side: 60, isWithdrawable: true, zOrder: 1 },
             mask: {num: 8, img: "paint_mask.png", side: 60, isMask: true, zOrder: 2 },
+            initialWhite:{ num: 9, color: "#ffffff", side: 60, isPaint: true, isWhite:true, zorder: 0},
+            initialBlack:{ num: 10, color: "#000000", side: 59, isPaint: true, isBlack:true, zorder: 0}
          },
          checkEndCondition: robotEndConditions.checkContainersFilled
       },
