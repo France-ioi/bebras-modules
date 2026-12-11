@@ -1165,6 +1165,12 @@ var getContext = function(display, infos, curLevel) {
                onObject: "surBois",
                onContainer: "surCheminee"
             },
+            description: {
+               withdrawObject: "ramasserBois() ramasse le bois sur la case du robot",
+               dropObject: "deposerBois() dépose le bois sur la case du robot",
+               onObject: "surBois() teste si le robot est sur une case où il y a du bois",
+               onContainer: "surCheminee() teste si le robot est sur une case avec une cheminée"
+            },
             messages: {
                successContainersFilled: "Bravo, le château est bien chauffé !",
                successContainersFilledSingular: "Bravo, il y a un bon feu dans la cheminée !",
@@ -1678,7 +1684,7 @@ var getContext = function(display, infos, curLevel) {
                "successPickedAllWithdrawablesSingular": "Bravo, le robot a ramassé le domino demandé !",
                "failurePickedAllWithdrawables": "Le robot n'a pas ramassé les dominos demandés.",
                "failurePickedAllWithdrawablesSingular": "Le robot n'a pas ramassé le domino demandé.",
-               failureUnfilteredObject: "Le robot a ramassé un domino non demandé."
+               failureUnfilteredObject: "Le robot a ramassé au moins un domino non demandé."
             }
          },
          en: {
