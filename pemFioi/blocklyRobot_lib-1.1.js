@@ -2581,12 +2581,13 @@ var getContext = function(display, infos, curLevel) {
                readNumber: "nombreSurCase() renvoie le nombre écrit sur la case sous le robot"
              },
              messages: {
-               successContainersFilled: "Bravo, votre robot a peint le motif !",
+               successContainersFilled: "Bravo, votre robot a peint le dessin !",
                failureContainersFilledSingular: "Votre robot n'a pas peint la bonne case.",
                failureContainersFilled: "Votre robot n'a pas peint les bonnes cases.",
                failureContainersFilledLess: "Votre robot n'a pas peint toutes les cases marquées.",
                failureContainersFilledLessSingular: "Votre robot n'a pas peint la case.",
                failureContainersFilledBag: "Votre robot n'a pas posé tous les objets",
+               failureDropObject: "Le robot se trompe de couleur pour cette case."
              }
          },
          en: {
@@ -5162,13 +5163,90 @@ es: {
                func: function(callback) {
                   this.callCallback(callback, this.isOn(function(obj) {return obj.isWithdrawable===true;}));
                }
+            },
+            {
+            name: "dropBlack",
+            strings: {
+                fr: {
+                    label: "peindre en noir",
+                    code: "peindreNoir",
+                    description: "peindreNoir(): Le robot peint la case où il se trouve en noir."
+                }
+            },
+            category: "robot",
+            type: "actions",
+            block: { name: "dropBlack" },
+            func: function(callback) {
+                var coords = { row: this.getRobot().row, col: this.getRobot().col };
+                this.destroyMask(coords.row, coords.col);
+                this.dropObject({ type: "paint_black" }, coords);
+                this.callCallback(callback);
             }
+        },
+        {
+            name: "dropWhite",
+            strings: {
+                fr: {
+                    label: "peindre en blanc",
+                    code: "peindreBlanc",
+                    description: "peindreBlanc(): Le robot peint la case où il se trouve en blanc."
+                }
+            },
+            category: "robot",
+            type: "actions",
+            block: { name: "dropWhite" },
+            func: function(callback) {
+                var coords = { row: this.getRobot().row, col: this.getRobot().col };
+                this.destroyMask(coords.row, coords.col);
+                this.dropObject({ type: "paint_white" }, coords);
+                this.callCallback(callback);
+            }
+        },
+        {
+            name: "onMarkerBlack",
+            strings: {
+                fr: {
+                    label: "sur point noir",
+                    code: "surNoir",
+                    description: "surNoir(): Le robot est-il sur un point noir ?"
+                }
+            },
+            category: "robot",
+            type: "sensors",
+            block: {
+                name: "onMarkerBlack",
+                yieldsValue: true
+            },
+            func: function(callback) {
+                this.callCallback(callback, this.isOn(function(obj) { return obj.isBlack === true; }));
+            }
+        },
+        {
+            name: "onMarkerWhite",
+            strings: {
+                fr: {
+                    label: "sur point blanc",
+                    code: "surBlanc",
+                    description: "surBlanc(): Le robot est-il sur un point blanc ?"
+                }
+            },
+            category: "robot",
+            type: "sensors",
+            block: {
+                name: "onMarkerWhite",
+                yieldsValue: true
+            },
+            func: function(callback) {
+                this.callCallback(callback, this.isOn(function(obj) { return obj.isWhite === true; }));
+            }
+        },
          ],
          bagInit: {
             count: 200,
             type: "paint"
          },
          ignoreBag: true,
+         showCardinals: true,
          backgroundColor: "#c5e2dd",
          borderColor: "#b4ccc7",
          itemTypes: {
@@ -5180,7 +5258,12 @@ es: {
             // paint: { color: "#2e1de5", side: 60, isWithdrawable: true, zOrder: 1 },
             number: { side: 60, zOrder: 2 },
             board_background: { num: 5, color: "#ffffff", side: 60, zOrder: 0 },
-            board: { side: 60, isWritable: true, zOrder: 1 }
+            board: { side: 60, isWritable: true, zOrder: 1 },
+            dot_black: { num: 6, img: "dot_black.png", side: 60, isContainer: true, isBlack: true, containerFilter: function(item) {return item.type === "paint_black";}, zOrder: 0 },
+            dot_white: { num: 7, img: "dot_white.png", side: 60, isContainer: true, isWhite: true, containerFilter: function(item) {return item.type === "paint_white";}, zOrder: 0 },
+            paint_black: { img: "paint_black.png", side: 60, isWithdrawable: true, zOrder: 1 },
+            paint_white: { img: "paint_white.png", side: 60, isWithdrawable: true, zOrder: 1 },
+            mask: {num: 8, img: "paint_mask.png", side: 60, isMask: true, zOrder: 2 },
          },
          checkEndCondition: robotEndConditions.checkContainersFilled
       },
