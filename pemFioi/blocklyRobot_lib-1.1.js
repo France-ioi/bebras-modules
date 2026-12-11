@@ -1982,13 +1982,12 @@ var getContext = function(display, infos, curLevel) {
             },
             messages: {
                emptyBag: "Le robot ne porte pas de poisson !",
-
                tooManyObjects: "Le robot porte déjà un poisson !",
                successContainersFilled: "Bravo, votre robot a apporté du poisson sur toutes les îles !",
+               successContainersFilledSingular: "Bravo, votre robot a apporté du poisson sur l'île !",
                failureContainersFilled: "Votre robot a remis du poisson à l'eau !",
                failureContainersFilledLess: "Il reste encore au moins un poisson à apporter sur une île.",
-               failureContainersFilledBag: "Il faut apporter les poissons sur une île !",
-               failureDropObject: "Cette île a déjà reçu assez de poissons.",
+               failureContainersFilledLessSingular: "Il reste encore au moins un poisson à apporter sur l'île.",
                nothingToPickUp: "Pas de poisson ici !",
                failureContainersFilledBag: "Votre robot a pris trop de poissons.",
                failureDropObject: "Votre robot essaie de déposer trop de poissons sur cette île."
@@ -3205,9 +3204,11 @@ var getContext = function(display, infos, curLevel) {
             messages: {
                emptyBag: "Le robot ne porte pas de bois !",
                tooManyObjects: "Le robot porte déjà du bois !",
+               successContainersFilledSingular: "Bravo, le castor a maintenant du bois. Il remercie votre robot !",
                successContainersFilled: "Bravo, tous les castors ont du bois. Ils remercient votre robot !",
                failureContainersFilled: "Tout le bois n'a pas été distribué.",
                failureContainersFilledLess: "Il reste du bois à distribuer.",
+               failureContainersFilledLessSingular: "Le castor a encore besoin de bois.",
                failureContainersFilledBag: "Il faut donner le bois au castor !",
                failureDropObject: "Ce castor a déjà du bois.",
             }
