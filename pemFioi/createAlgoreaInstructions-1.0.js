@@ -132,7 +132,7 @@ function getAlgoreaInstructionsAsHtml(strings, gridInfos, data, level, lang) {
          totalHTML += "<p>"+strings.maxMoves(maxMoves)+"</p>";
       }
 
-      if(nbTests > 1){
+      if(nbTests > 1 && !gridInfos.hiddenTests){
          totalHTML += "<p>"+strings.multipleTests(nbTests)+"</p>";
       }
 
