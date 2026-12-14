@@ -118,6 +118,10 @@ function getAlgoreaInstructionsAsHtml(strings, gridInfos, data, level, lang) {
          }
       }
 
+      if (gridInfos.tutorial) {
+         totalHTML += "<div class='short'>";
+      }
+
       var limitedUses = gridInfos.limitedUses;
       if(limitedUses && Array.isArray(limitedUses)){
          totalHTML += "<p>"+strings.limitedUses(limitedUses,lang,type)+"</p>";
@@ -132,7 +136,9 @@ function getAlgoreaInstructionsAsHtml(strings, gridInfos, data, level, lang) {
          totalHTML += "<p>"+strings.multipleTests(nbTests)+"</p>";
       }
 
-
+      if (gridInfos.tutorial) {
+         totalHTML += "</div>";
+      }
 
       totalHTML += (tuto) ? "</div>" : "";
 
