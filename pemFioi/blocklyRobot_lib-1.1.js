@@ -6425,6 +6425,12 @@ es: {
       return ret;
    }
    
+   var getCellBorderColor = function() {
+      if(infos.noBorders)
+         return infos.backgroundColor;
+      return infos.borderColor || "#000";
+   };
+
    var resetBoard = function() {
       for(var iRow = 0;iRow < context.nbRows;iRow++) {
          cells[iRow] = [];
@@ -6582,7 +6588,11 @@ es: {
          }
       }
       else if(item.color !== undefined) {
-         item.element = paper.rect(0, 0, item.side, item.side).attr({"fill": item.color});
+         // Same stroke as the grid cell, so only the inside of the cell changes
+         item.element = paper.rect(0, 0, item.side, item.side).attr({
+            "fill": item.color,
+            "stroke": item.stroke !== undefined ? item.stroke : getCellBorderColor()
+         });
       }
       if(item.element !== undefined)
          item.element.attr(itemAttributes(item));
