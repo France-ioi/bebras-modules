@@ -3878,7 +3878,7 @@ es: {
          backgroundColor: "#BF5E47",
          borderColor: "#96413B",
          itemTypes: {
-            robot: { img: "yellow_robot.png", side: 80, nbStates: 9, isRobot: true, offsetX: -14, zOrder: 2 },
+            robot: { img: "gems_robot.png", side: 80, nbStates: 9, isRobot: true, offsetX: -14, zOrder: 2 },
             obstacle: { num: 2, img: "brick_wall.png", side: 60, isObstacle: true },
             green: { num: 3, color: "#b5e61d", side: 60, isExit: true},
             gem: { num: 4, img: "gem.png", side: 60, isWithdrawable: true, autoWithdraw: true, zOrder: 1 }
@@ -5008,7 +5008,7 @@ es: {
          backgroundColor: "#BF5E47",
          borderColor: "#96413B",
          itemTypes: {
-            yellow_robot: { img: "yellow_robot.png", side: 80, nbStates: 9, isRobot: true, offsetX: -11, zOrder: 2 },
+            robot: { img: "gems_robot.png", side: 80, nbStates: 9, isRobot: true, offsetX: -11, zOrder: 2 },
             gem: { num: 3, img: "gem.png", side: 60, isWithdrawable: true, autoWithdraw: true, zOrder: 1 },
             obstacle: { num: 4, img: "obstacle.png", side: 60, isObstacle: true, zOrder: 0 },
             number: { num: 5, side: 60, zOrder: 1 },
