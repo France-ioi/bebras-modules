@@ -2411,9 +2411,11 @@ var getContext = function(display, infos, curLevel) {
             messages: {
                emptyBag: "Le robot ne porte pas de livre !",
                tooManyObjects: "Le robot porte déjà un livre !",
+               successContainersFilledSingular: "Bravo, le carton est plein. Le colis va pouvoir être livré !",
                successContainersFilled: "Bravo, tous les cartons sont pleins. Les colis vont pouvoir être livrés !",
                failureContainersFilled: "Tous les livres n'ont pas été mis en carton.",
                failureContainersFilledLess: "Il y a au moins un carton qui n'est pas plein.",
+               failureContainersFilledLessSingular: "Le carton n'est pas rempli.",
                failureContainersFilledBag: "Votre robot a ramassé trop de livres.",
                failureDropObject: "Ce colis est déjà plein. Votre robot essaie de déposer trop de livres.",
                nothingToPickUp: "Il n'y a plus de livre ici !"
@@ -2739,8 +2741,9 @@ var getContext = function(display, infos, curLevel) {
                onExit: "surFusee"
             },
             messages: {
+               successBothReachAndCollect: "Bravo, votre robot a rempli sa mission !",
                successReachExit: "Bravo, le robot a rejoint la fusée !",
-               failureReachExit: "Le robot est perdu dans l'espace. Recommencez pour l'aider à rejoindre la fusée.",
+               failureReachExit: "Votre robot doit rejoindre la fusée.",
                obstacle: "Attention à l'astéroïde !"
             }
          },
@@ -3210,7 +3213,8 @@ var getContext = function(display, infos, curLevel) {
                failureContainersFilledLess: "Il reste du bois à distribuer.",
                failureContainersFilledLessSingular: "Le castor a encore besoin de bois.",
                failureContainersFilledBag: "Il faut donner le bois au castor !",
-               failureDropObject: "Ce castor a déjà du bois.",
+               failureDropObject: "Ce castor a déjà assez de bois. Votre robot essaie de lui en donner trop.",
+               nothingToPickUp: "Il n'y a plus rien à ramasser ici !"
             }
          },
          en: {
@@ -4067,6 +4071,42 @@ es: {
                func: function(callback) {
                   this.callCallback(callback, this.isOn(function(obj) {return obj.isTriangle===true;}));
                }
+            },
+            {
+               name: "dropToken",
+               strings: {
+                  fr: {
+                     label: "déposer un jeton",
+                     code: "deposerJeton",
+                     description: "deposerJeton(): Le robot dépose un jeton sur la case."
+                  },
+                  en: {
+                     label: "drop a token",
+                     code: "dropToken",
+                     description: "dropToken(): The robot drops a token on the cell."
+                  },
+                  nl: {
+                     label: "een fiche neerleggen",
+                     code: "legFicheNeer",
+                     description: "legFicheNeer(): De robot legt een fiche neer op het vakje."
+                  },
+                  de: {
+                     label: "einen Spielstein ablegen",
+                     code: "legeSpielsteinAb",
+                     description: "legeSpielsteinAb(): Der Roboter legt einen Spielstein auf dem Feld ab."
+                  }
+               },
+               category: "robot",
+               type: "actions",
+               block: { name: "dropToken" },
+               func: function(callback) {
+                  var coords = {row: this.getRobot().row, col: this.getRobot().col};
+                  if(this.getItemsOn(coords.row, coords.col, function(item) { return item.isToken === true; }).length != 0) {
+                     this.leave(window.languageStrings.messages.failureDropToken);
+                  }
+                  this.dropObject({type: "token"}, coords);
+                  this.callCallback(callback);
+               }
             }
          ],
          backgroundColor: "#4B254E",
@@ -4087,7 +4127,9 @@ es: {
             BB: { num: 11, img: "BB.png", side: 60, isWithdrawable: true, isSquare: true, isTriangle: true, zOrder: 1 },
             board_background: { num: 12, color: "#ffffff", side: 60, zOrder: 0 },
             board: {num: 13, side: 60, isWritable: true, zOrder: 1 },
-            obstacle: { num: 14, img: "wall.png", side: 60, isObstacle: true, zOrder: 0 }
+            obstacle: { num: 14, img: "wall.png", side: 60, isObstacle: true, zOrder: 0 },
+            token_place: { num: 15, isContainer: true, zOrder: 0, containerFilter: function(obj){return obj.isToken === true;} },
+            token: {num: 16, img: "token.png", side: 60, isToken: true, isWithdrawable: true, zOrder: 2 }
          }
       },
       biscuits: {
@@ -5414,6 +5456,8 @@ es: {
                      return item.isContainer === true;
                   })[0].containerSize;
                }, side: 60, isWritable: true, fontColor: "#4a90e2", fontBold: true, zOrder: 1, offsetX: -20, offsetY: -17},
+            mask: {num: 8, img: "mask.png", side: 60, isMask: true, zOrder: 2 },
+            number: { num: 9, side: 60, zOrder: 1 }
          },
          checkEndCondition: robotEndConditions.checkContainersFilled
       },
@@ -7884,6 +7928,20 @@ var robotEndFunctionGenerator = {
          if(lastTurn) {
             context.success = false;
             throw(window.languageStrings.messages.failureNumbersWritten);
+         }
+      };
+   },
+   // Runs firstFunction; if it ends with a success, runs secondFunction,
+   // which decides the final result. A failure of firstFunction ends there.
+   combineEndFunctions: function(firstFunction, secondFunction) {
+      return function(context, lastTurn) {
+         try {
+            firstFunction(context, lastTurn);
+         } catch(e) {
+            if(!context.success) {
+               throw e;
+            }
+            secondFunction(context, lastTurn);
          }
       };
    }
