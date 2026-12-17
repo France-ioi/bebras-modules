@@ -5426,6 +5426,41 @@ es: {
          },
          checkEndCondition: robotEndConditions.checkBothReachAndCollect
       },
+      seashells: {
+         backgroundColor: "#f3e4bf",
+         borderColor: "#ddb03c",
+         bagSize: 200,
+         itemTypes: {
+            blue_robot: { img: "blue_robot.png", side: 60, nbStates: 1, isRobot: true, zOrder: 4, customDisplay: function(obj) {
+            	if(context.bag.length != 0)
+            		obj.img = "blue_robot_shell.png";
+            	else
+            		obj.img = "blue_robot.png";
+            } },
+            basket: { num: 2, img: "basket.png", side: 75, isExit: true, isContainer: true, offsetX: -7, offsetY: 7, zOrder: 1},
+            shell: { num: 3, img: "shell.png", side: 60, isWithdrawable: true, offsetY: 2, zOrder: 2 },
+            shell: { num: 4, img: "shell.png", side: 60, isWithdrawable: true, offsetY: 0, offsetX: 0, zOrder: 2, canBeOutside: true, customDisplay: function(obj) {
+            	if(context.hasOn(obj.row, obj.col, function(item) { return item.num == 2; }))
+            		obj.offsetX = 0;
+            } },
+            count_shells: { num: 5, value: function(obj) {
+               return context.getItemsOn(obj.row, obj.col, function(item) {
+                  return item.isWithdrawable === true;
+               }).length;
+            }, side: 60, isWritable: true, fontColor: "#000371", fontBold: true, zOrder: 3, offsetX: -14, offsetY: -14},
+            count_needs: { num: 6, value: function(obj) {
+               return context.getItemsOn(obj.row, obj.col, function(item) {
+                  return item.isContainer === true;
+               })[0].containerSize;
+            }, side: 60, isWritable: true, fontColor: "#000371", fontBold: true, zOrder: 3, offsetX: -15, offsetY: -14},
+            obstacle: { num: 7, img: "reef_2.png", side: 60, isObstacle: true, zOrder: 0 },
+            board: { num: 8, side: 60, isWritable: true, fontColor: "#000371", fontBold: true, fontSize: 4, zOrder: 3 },
+            board_background: { num: 10, img: "board.png", side: 60, zOrder: 0 },
+            mask: {num: 12, img: "seeshells_mask.png", side: 60, isMask: true, zOrder: 3 },
+            shell_outside: { num: 9, img: "shell.png", side: 34, isWithdrawable: true, offsetY: 10, zOrder: 1, canBeOutside: true, dynamicStack: true },
+         },
+         checkEndCondition: robotEndConditions.checkBothReachAndCollect
+      },
       sokoban: {
          backgroundColor: "#c2c6f2",
          borderColor: "#a4aacd",
@@ -6471,6 +6506,25 @@ es: {
       var ret = {x: x, y: y, width: item.side * item.nbStates * scale, height: item.side * scale, "clip-rect": clipRect};
       return ret;
    }
+
+   var seededRand = function(seed) {
+      var x = Math.sin(seed * 9301 + 49297) * 356780;
+      return x - Math.floor(x);
+   };
+
+   var getWithdrawablesStackOffsets = function(row, col, count) {
+      var offsets = [];
+      var spreadX = 15; // amplitude horizontale dans la case
+      var spreadY = 9;  // amplitude verticale dans la case
+      for (var i = 0; i < count; i++) {
+         var baseSeed = (row + 1) * 1000 + (col + 1) * 37 + i * 13;
+         var rx = (seededRand(baseSeed) - 0.5) * 2 * spreadX;
+         var ry = (seededRand(baseSeed + 1) - 0.5) * 2 * spreadY;
+         var angle = (seededRand(baseSeed + 2) - 0.5) * 60; // rotation entre -25° et +25°
+         offsets.push({ dx: rx, dy: ry, angle: angle });
+      }
+      return offsets;
+   };
    
    var getCellBorderColor = function() {
       if(infos.noBorders)
@@ -6611,6 +6665,32 @@ es: {
       }
       
       if(item.img) {
+         if (item.dynamicStack) {
+            var stackItems = context.getItemsOn(item.row, item.col, function(obj) {
+               return obj.type === item.type;
+            });
+            if (stackItems.length === 0 || stackItems[0] !== item) {
+               item.element = undefined;
+               return;
+            }
+            var set = paper.set();
+            var offsets = getWithdrawablesStackOffsets(item.row, item.col, stackItems.length);
+            var subSide = item.side * scale;
+            var centerX = (infos.cellSide * (item.col + 0.5) + (item.offsetX || 0) + infos.leftMargin) * scale;
+            var centerY = (infos.cellSide * (item.row + 0.5) + (item.offsetY || 0) + infos.topMargin) * scale;
+
+            for (var i = 0; i < stackItems.length; i++) {
+               var imgX = centerX + offsets[i].dx * scale - subSide / 2;
+               var imgY = centerY + offsets[i].dy * scale - subSide / 2;
+               var shellImg = paper.image(getImgPath(item.img), imgX, imgY, subSide, subSide);
+               shellImg.transform("r" + offsets[i].angle);
+               set.push(shellImg);
+            }
+            item.element = set;
+            if (resetZOrder)
+               resetItemsZOrder(item.row, item.col);
+            return;
+         }
          item.element = paper.image(getImgPath(item.img), x, y, item.side * item.nbStates * scale, item.side * scale);
       }
       else if(item.value !== undefined) {
