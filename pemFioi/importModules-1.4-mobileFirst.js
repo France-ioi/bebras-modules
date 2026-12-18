@@ -98,6 +98,7 @@
          'blockly-printer': {src: modulesPath+"/pemFioi/blocklyPrinter_lib.js", id: "blocklyPrinter_lib"},
          'blockly-printer-2.1': {src: modulesPath+"/pemFioi/blocklyPrinter_lib-2.1.js", id: "blocklyPrinter_lib-2.1"},
          'blockly-turtle': {src: modulesPath+"/pemFioi/blocklyTurtle_lib.js", id: "blocklyTurtle_lib"},
+         'blockly-turtle-1.1': {src: modulesPath+"/pemFioi/blocklyTurtle_lib-1.1.js", id: "blocklyTurtle_lib-1.1"},
          'blockly-processing': {src: modulesPath+"/pemFioi/blocklyProcessing_lib.js", id: "blocklyProcessing_lib"},
          'jwinf_css': {type: "stylesheet", src: modulesPath+"/pemFioi/jwinf.css", id: "jwinf_css"}, // for BWINF
          'blockly-ia-1.0': {src: modulesPath+"/pemFioi/blocklyIA_lib-1.0.js", id: "blocklyIA_lib-1.0"},
