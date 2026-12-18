@@ -1494,7 +1494,8 @@ var getContext = function(display, infos, curLevel) {
                successContainersFilled: "Bravo, le robot a rempli sa mission !",
                failureReachExit: "Le robot n'a pas rejoint la fusée.",
                failurePickedAllWithdrawables : "Il reste une ou plusieurs pierres à ramasser.",
-               failureContainersFilledLess : "Il manque une ou plusieurs balises."
+               failureContainersFilledLess : "Il manque une ou plusieurs balises.",
+               obstacle: "Le robot va tomber dans un cratère !",
             }
          },
       },   
@@ -2172,7 +2173,9 @@ var getContext = function(display, infos, curLevel) {
             messages: {
                successContainersFilled: "Tous les phoques sont nourris. Ils remercient votre robot !",
                obstacle: "Le robot essaie de foncer dans un iceberg !",
-               failureContainersFilled: "Il y a au moins un phoque qui n'a pas de poisson."
+               failureContainersFilled: "Il y a au moins un phoque qui n'a pas de poisson.",
+               nothingToPickUp: "Pas possible de pêcher de poisson ici !",
+               emptyBag: "Le robot n'a pas de poisson pour donner au phoque !",
             }    
          }
       },
