@@ -4108,7 +4108,7 @@ es: {
                func: function(callback) {
                   var coords = {row: this.getRobot().row, col: this.getRobot().col};
                   if(this.getItemsOn(coords.row, coords.col, function(item) { return item.isToken === true; }).length != 0) {
-                     this.leave(window.languageStrings.messages.failureDropToken);
+                     throw(window.languageStrings.messages.failureDropToken);
                   }
                   this.dropObject({type: "token"}, coords);
                   this.callCallback(callback);
@@ -4747,7 +4747,7 @@ es: {
                func: function(callback) {
                   var coords = context.coordsInFront();
                   if(this.getItemsOn(coords.row, coords.col, function(item) { return item.isOccupied === true; }).length != 0) {
-                     this.leave(window.languageStrings.messages.failureDropPlatform);
+                     throw(window.languageStrings.messages.failureDropPlatform);
                   }
                   this.destroyMask(coords.row, coords.col);
                   this.dropObject({type: "bridge"}, coords);
@@ -4856,7 +4856,7 @@ es: {
                func: function(callback) {
                   var coords = {row: this.getRobot().row, col: this.getRobot().col};
                   if(this.getItemsOn(coords.row, coords.col, function(item) { return item.isTag === true; }).length != 0) {
-                     this.leave(window.languageStrings.messages.failureDropObject);
+                     throw(window.languageStrings.messages.failureDropObject);
                   }
                   this.dropObject({type: "tag"}, coords);
                   this.callCallback(callback);
@@ -5331,48 +5331,59 @@ es: {
          checkEndCondition: robotEndConditions.checkContainersFilled
       },
       pixelArt: {
-         newBlocks: (function(names, colors, colorsSecondary, colorsTertiary, translations) {
+         newBlocks: (function(names, colors, colorsSecondary, colorsTertiary, colorsFill, translations) {
             var blocks = [];
             for(var iColor = 0;iColor < colors.length;iColor++) {
                blocks.push({
                   name: names[iColor],
                   strings: {
-                     fr: {
-                        label: translations["fr"][iColor],
-                        code: translations["fr"][iColor],
-                        description: translations["fr"][iColor] + "(): Peint la case en " + translations["fr"][iColor]
-                     },
-                     en: {
-                        label: translations["en"][iColor],
-                        code: translations["en"][iColor],
-                        description: translations["en"][iColor] + "(): Paint the cell " + translations["en"][iColor]
-                     },
-                     nl: {
-                        label: translations["nl"][iColor],
-                        code: translations["nl"][iColor],
-                        description: translations["nl"][iColor] + "(): Schildert het vakje in " + translations["nl"][iColor]
-                     },
-                     de: {
-                        label: translations["de"][iColor],
-                        code: translations["de"][iColor],
-                        description: translations["de"][iColor] + "(): Bemalt das Feld in " + translations["de"][iColor]
-                     }
+                    fr: {
+                       label: translations["fr"][iColor],
+                       code: translations["fr"][iColor].toLowerCase(),
+                       description: translations["fr"][iColor].toLowerCase() + "(): Peint la case en " + translations["fr"][iColor].toLowerCase()
+                    },
+                    en: {
+                       label: translations["en"][iColor],
+                       code: translations["en"][iColor],
+                       description: translations["en"][iColor] + "(): Paints the cell in " + translations["en"][iColor]
+                    },
+                    nl: {
+                       label: translations["nl"][iColor],
+                       code: translations["nl"][iColor],
+                       description: translations["nl"][iColor] + "(): Verft het vakje in " + translations["nl"][iColor]
+                    },
+                    de: {
+                       label: translations["de"][iColor],
+                       code: translations["de"][iColor],
+                       description: translations["de"][iColor] + "(): Malt die Zelle in " + translations["de"][iColor] + " an"
+                    }
                   },
                   category: "robot",
                   type: "actions",
                   block: {
-                     name: names[iColor], blocklyJson: {"colour": colors[iColor], "colourSecondary": colorsSecondary[iColor], "colourTertiary": colorsTertiary[iColor]}
+                     name: names[iColor], blocklyJson: {"colour": colors[iColor],
+                                                        "colourSecondary": colorsSecondary[iColor],
+                                                        "colourTertiary": colorsTertiary[iColor],
+                                                        "textStyle": "fill:" + colorsFill[iColor] +"; font-weight: 500;"}
                   },
                   func: (function(cur_color) { return function(callback) {
                      var robot = this.getRobot();
                      if(infos.allowRewrite === true) {
                         this.withdraw(undefined, false);
                      }
-                     else if(this.isOn(function(obj) { return obj.isWithdrawable === true;})) {
+                     else if(this.isOn(function(obj) { return obj.type === "paint";})) {
                         throw(window.languageStrings.messages.failureRewrite);
                      }
 
-                     this.dropObject({type: "paint", color: cur_color});
+                     if(this.isOn(function(obj) { return obj.isTrap === true;})) {
+                        throw(window.languageStrings.messages.failureLineBreak);
+                     }
+
+                     // Paint images: "pixel_red.png"... from the common modules, another set with
+                     // pixelArtImagePrefix (e.g. "bead_", or "local:" for the task's "red.png"...)
+                     var imagePrefix = infos.pixelArtImagePrefix !== undefined ? infos.pixelArtImagePrefix : "pixel_";
+                     var imgaltTranslations = translations[window.stringsLanguage] || translations["fr"];
+                     this.dropObject({type: "paint", color: names[cur_color], img: imagePrefix + names[cur_color] + '.png', imgalt: imgaltTranslations[cur_color]});
                      if (robot.col == context.nbCols - 1) {
                         robot.row = (robot.row + 1) % context.nbRows;
                         robot.col = 0;
@@ -5381,36 +5392,82 @@ es: {
                      } else {
                         this.forward(callback);
                      };
-                  } })(colors[iColor])
+                  } })(iColor)
+               });
+
+               function capitalise(str) {
+                  return str.toUpperCase()[0] + str.substring(1);
+               }
+
+               blocks.push({
+                  name: "on" + capitalise(names[iColor]),
+                  strings: {
+                    fr: {
+                       label: "Sur " + translations["fr"][iColor],
+                       code: "sur" + translations["fr"][iColor],
+                       description: "sur" + translations["fr"][iColor] + "(): Teste si la case est en " + translations["fr"][iColor].toLowerCase()
+                    },
+                    en: {
+                       label: "On " + translations["en"][iColor],
+                       code: "on" + translations["en"][iColor],
+                       description: "on" + translations["en"][iColor] + "(): Tests if the cell is " + translations["en"][iColor]
+                    },
+                    nl: {
+                       label: "Op " + translations["nl"][iColor],
+                       code: "op" + translations["nl"][iColor],
+                       description: "op" + translations["nl"][iColor] + "(): Test of het vakje " + translations["nl"][iColor] + " is"
+                    },
+                    de: {
+                       label: "Auf " + translations["de"][iColor],
+                       code: "auf" + translations["de"][iColor],
+                       description: "auf" + translations["de"][iColor] + "(): Testet, ob die Zelle " + translations["de"][iColor] + " ist"
+                    }
+                  },
+                  category: "robot",
+                  type: "sensors",
+                  block: {
+                     name: "on" + capitalise(names[iColor]), yieldsValue: 'bool', blocklyJson: {"colour": colors[iColor],
+                                                        "colourSecondary": colorsSecondary[iColor],
+                                                        "colourTertiary": colorsTertiary[iColor],
+                                                        "textStyle": "fill:" + colorsFill[iColor] +"; font-weight: 500;"}
+                  },
+                  func: (function(cur_color) { return function(callback) {
+                     this.callCallback(callback, this.isOn(function(obj) { return obj.color === names[cur_color]; }));
+                  } })(iColor)
                });
             }
             return blocks;
          })(["red", "blue", "yellow", "white", "green", "orange", "pink", "purple", "brown", "grey", "black"],
-             ["#ff0000", "#0000ff", "#ffff00", "#ffffff", "#00ff00", "#ff8000", "#ff80ff", "#800080", "#804d00", "#808080", "#000000"],
-             ["#efa2a2", "#a2a2ef", "#efefa2", "#efefef", "#a2efa2", "#efb6a2", "#efb6ef", "#b6a2b6", "#b6a9a2", "#b6b6b6", "#a2a2a2"],
-             ["#dddddd", "#dddddd", "#dddddd", "#dddddd", "#dddddd", "#dddddd", "#dddddd", "#dddddd", "#dddddd", "#dddddd", "#dddddd"],
-             {fr: ["rouge", "bleu", "jaune", "blanc", "vert", "orange", "rose", "violet", "marron", "gris", "noir"],
-              en: ["red", "blue", "yellow", "white", "green", "orange", "pink", "purple", "brown", "grey", "black"],
-              nl: ["rood", "blauw", "geel", "wit", "groen", "oranje", "roze", "paars", "bruin", "grijs", "zwart"],
-              de: ["rot", "blau", "gelb", "weiss", "gruen", "orange", "rosa", "violett", "braun", "grau", "schwarz"]}),
+            ["#ff0000", "#0000ff", "#ffff00", "#ffffff", "#00ff00", "#ff8000", "#ff80ff", "#800080", "#804d00", "#808080", "#000000"],
+            ["#efa2a2", "#a2a2ef", "#efefa2", "#efefef", "#a2efa2", "#efb6a2", "#efb6ef", "#b6a2b6", "#b6a9a2", "#b6b6b6", "#a2a2a2"],
+            ["#dddddd", "#dddddd", "#dddddd", "#dddddd", "#dddddd", "#dddddd", "#dddddd", "#dddddd", "#dddddd", "#dddddd", "#dddddd"],
+            ["#ffffff", "#ffffff", "#777777", "#777777", "#777777", "#ffffff", "#777777", "#ffffff", "#ffffff", "#ffffff", "#ffffff"],
+            {
+               fr: ["Rouge", "Bleu", "Jaune", "Blanc", "Vert", "Orange", "Rose", "Violet", "Marron", "Gris", "Noir"],
+               en: ["Red", "Blue", "Yellow", "White", "Green", "Orange", "Pink", "Purple", "Brown", "Grey", "Black"],
+               nl: ["Rood", "Blauw", "Geel", "Wit", "Groen", "Oranje", "Roze", "Paars", "Bruin", "Grijs", "Zwart"],
+               de: ["Rot", "Blau", "Gelb", "Weiß", "Grün", "Orange", "Rosa", "Lila", "Braun", "Grau", "Schwarz"]
+            }),
          backgroundColor: "#ece4ce",
          ignoreBag: true,
          blockingFilter: false,
          itemTypes: {
             green_robot: { img: "cursor.png", side: 60, nbStates: 9, isRobot: true, zOrder: 2 },
-            marker_red: { num: 2, side: 60, isContainer: true, zOrder: 0, containerFilter: function(item) {return item.color === "#ff0000";} },
-            marker_blue: { num: 3, side: 60, isContainer: true, zOrder: 0, containerFilter: function(item) {return item.color === "#0000ff";} },
-            marker_yellow: { num: 4, side: 60, isContainer: true, zOrder: 0, containerFilter: function(item) {return item.color === "#ffff00";} },
-            marker_white: { num: 5, side: 60, isContainer: true, zOrder: 0, containerFilter: function(item) {return item.color === "#ffffff";} },
-            marker_green: { num: 6, side: 60, isContainer: true, zOrder: 0, containerFilter: function(item) {return item.color === "#00ff00";} },
-            marker_orange: { num: 7, side: 60, isContainer: true, zOrder: 0, containerFilter: function(item) {return item.color === "#ff8000";} },
-            marker_pink: { num: 8, side: 60, isContainer: true, zOrder: 0, containerFilter: function(item) {return item.color === "#ff80ff";} },
-            marker_purple: { num: 9, side: 60, isContainer: true, zOrder: 0, containerFilter: function(item) {return item.color === "#800080";} },
-            marker_brown: { num: 10, side: 60, isContainer: true, zOrder: 0, containerFilter: function(item) {return item.color === "#804d00";} },
-            marker_grey: { num: 11, side: 60, isContainer: true, zOrder: 0, containerFilter: function(item) {return item.color === "#808080";} },
-            marker_black: { num: 12, side: 60, isContainer: true, zOrder: 0, containerFilter: function(item) {return item.color === "#000000";} },
+            marker_red: { num: 2, side: 60, isContainer: true, zOrder: 1, containerFilter: function(item) {return item.color === "red";} },
+            marker_blue: { num: 3, side: 60, isContainer: true, zOrder: 1, containerFilter: function(item) {return item.color === "blue";} },
+            marker_yellow: { num: 4, side: 60, isContainer: true, zOrder: 1, containerFilter: function(item) {return item.color === "yellow";} },
+            marker_white: { num: 5, side: 60, isContainer: true, zOrder: 1, containerFilter: function(item) {return item.color === "white";} },
+            marker_green: { num: 6, side: 60, isContainer: true, zOrder: 1, containerFilter: function(item) {return item.color === "green";} },
+            marker_orange: { num: 7, side: 60, isContainer: true, zOrder: 1, containerFilter: function(item) {return item.color === "orange";} },
+            marker_pink: { num: 8, side: 60, isContainer: true, zOrder: 1, containerFilter: function(item) {return item.color === "pink";} },
+            marker_purple: { num: 9, side: 60, isContainer: true, zOrder: 1, containerFilter: function(item) {return item.color === "purple";} },
+            marker_brown: { num: 10, side: 60, isContainer: true, zOrder: 1, containerFilter: function(item) {return item.color === "brown";} },
+            marker_grey: { num: 11, side: 60, isContainer: true, zOrder: 1, containerFilter: function(item) {return item.color === "grey";} },
+            marker_black: { num: 12, side: 60, isContainer: true, zOrder: 1, containerFilter: function(item) {return item.color === "black";} },
             paint: { side: 60, isWithdrawable: true, zOrder: 1 },
             marker_paint: { num: 1, side: 60, isContainer: true, zOrder: 0, containerFilter: function(item) {return item.type === "paint";} },
+            marker: { num: 13, img: "dot_black.png", isWritable: true, side: 60, zOrder: 0},
+            stop_cell: {num:100, side:60, isTrap: true},
          },
          checkEndCondition: robotEndConditions.checkContainersFilled
       },
@@ -6695,6 +6752,10 @@ es: {
             return;
          }
          item.element = paper.image(getImgPath(item.img), x, y, item.side * item.nbStates * scale, item.side * scale);
+         var imgalt = item.imgalt || (itemType && itemType.imgalt);
+         if (imgalt) {
+            item.element.attr('title', imgalt);
+         }
       }
       else if(item.value !== undefined) {
          var fontColor = item.fontColor;
