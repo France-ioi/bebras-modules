@@ -118,27 +118,27 @@ function getAlgoreaInstructionsAsHtml(strings, gridInfos, data, level, lang) {
          }
       }
 
-      if (gridInfos.tutorial) {
-         totalHTML += "<div class='short'>";
-      }
-
+      var shortHTML = "";
       var limitedUses = gridInfos.limitedUses;
       if(limitedUses && Array.isArray(limitedUses)){
-         totalHTML += "<p>"+strings.limitedUses(limitedUses,lang,type)+"</p>";
+         shortHTML += "<p>"+strings.limitedUses(limitedUses,lang,type)+"</p>";
       }
 
       var maxMoves = gridInfos.maxMoves;
       if(maxMoves && !isNaN(maxMoves)){
-         totalHTML += "<p>"+strings.maxMoves(maxMoves)+"</p>";
+         shortHTML += "<p>"+strings.maxMoves(maxMoves)+"</p>";
       }
 
       if(nbTests > 1 && !gridInfos.hiddenTests){
-         totalHTML += "<p>"+strings.multipleTests(nbTests)+"</p>";
+         shortHTML += "<p>"+strings.multipleTests(nbTests)+"</p>";
       }
 
-      if (gridInfos.tutorial) {
-         totalHTML += "</div>";
+      // In tutorial mode, wrap these lines in a .short only if this level has a .long
+      // (a .short makes Codecast show the "Aide" button)
+      if (gridInfos.tutorial && (tuto || levelHasLong(totalHTML))) {
+         shortHTML = "<div class='short'>" + shortHTML + "</div>";
       }
+      totalHTML += shortHTML;
 
       totalHTML += (tuto) ? "</div>" : "";
 
@@ -603,6 +603,18 @@ function getAlgoreaInstructionsAsHtml(strings, gridInfos, data, level, lang) {
       }
 
       return html
+   };
+
+   function levelHasLong(html) {
+      var container = $("<div>" + html + "</div>");
+      var levels = ["basic", "easy", "medium", "hard"];
+      for(var iLevel = 0; iLevel < levels.length; iLevel++){
+         if(levels[iLevel] != level){
+            container.find("." + levels[iLevel] + ":not(." + level + ")").remove();
+         }
+      }
+      container.find('[data-lang]:not([data-lang~="' + lang + '"]):not([data-lang~="pseudo"])').remove();
+      return container.find(".long").length > 0;
    };
 
    function addHelpConcept(dat) {
