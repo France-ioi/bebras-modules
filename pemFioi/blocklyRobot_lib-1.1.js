@@ -4942,20 +4942,130 @@ es: {
          checkEndCondition: robotEndConditions.checkContainersFilled
       },
       flowers: {
+         newBlocks: [
+            {
+               name: "onMarkerDry",
+               strings: {
+                 fr: {
+                   label: "sur terre sèche",
+                   code: "surTerreSeche",
+                   description: "surTerreSeche(): Le robot est-il sur de la terre sèche ?"
+                 },
+                 en: {
+                    label: "on dry soil",
+                    code: "onDrySoil",
+                    description: "onDrySoil(): Is the robot on dry soil?"
+                 },
+                 nl: {
+                    label: "op droge aarde",
+                    code: "opDrogeAarde",
+                    description: "opDrogeAarde(): Staat de robot op droge aarde?"
+                 },
+                 de: {
+                    label: "auf trockener Erde",
+                    code: "aufTrockenerErde",
+                    description: "aufTrockenerErde(): Steht der Roboter auf trockener Erde?"
+                 }
+               },
+               category: "robot",
+               type: "sensors",
+               block: {
+                 name: "onMarkerDry",
+                 yieldsValue: 'bool'
+               },
+               func: function(callback) {
+                 this.callCallback(callback, this.isOn(function(obj) {return obj.isMarkerDry===true;}));
+               }
+             },
+             {
+               name: "onMarkerSoil",
+               strings: {
+                 fr: {
+                   label: "sur terre",
+                   code: "surTerre",
+                   description: "surTerre(): Le robot est-il sur de la terre ?"
+                 },
+                 en: {
+                    label: "on soil",
+                    code: "onSoil",
+                    description: "onSoil(): Is the robot on soil?"
+                 },
+                 nl: {
+                    label: "op aarde",
+                    code: "opAarde",
+                    description: "opAarde(): Staat de robot op aarde?"
+                 },
+                 de: {
+                    label: "auf Erde",
+                    code: "aufErde",
+                    description: "aufErde(): Steht der Roboter auf Erde?"
+                 }
+               },
+               category: "robot",
+               type: "sensors",
+               block: {
+                 name: "onMarkerSoil",
+                 yieldsValue: 'bool'
+               },
+               func: function(callback) {
+                 this.callCallback(callback, this.isOn(function(obj) {return obj.isMarkerSoil===true;}));
+               }
+             },
+             {
+               name: "dropWater",
+               strings: {
+                  fr: {
+                    label: "arroser",
+                    code: "arroser",
+                    description: "arroser(): Le robot arrose la case."
+                  },
+                  en: {
+                     label: "water",
+                     code: "water",
+                     description: "water(): The robot waters the cell."
+                  },
+                  nl: {
+                     label: "begieten",
+                     code: "begiet",
+                     description: "begiet(): De robot begiet het vakje."
+                  },
+                  de: {
+                     label: "gießen",
+                     code: "giessen",
+                     description: "giessen(): Der Roboter gießt das Feld."
+                  }
+                },
+               category: "robot",
+               type: "actions",
+               block: { name: "dropWater" },
+               func: function(callback) {
+                  var coords = {row: this.getRobot().row, col: this.getRobot().col};
+                  if(this.getItemsOn(coords.row, coords.col, function(item) { return item.isWater === true; }).length != 0) {
+                     throw(window.languageStrings.messages.failureDropWater);
+                  }
+                  this.dropObject({type: "water"}, coords);
+                  this.callCallback(callback);
+               }
+             }
+         ],
          bagInit: {
             count: 200,
             type: "flower"
          },
+         ignoreBag: true,
          backgroundColor: "#BFF4A6",
          borderColor: "#A5D88B",
          itemTypes: {
             green_robot: { img: "green_robot_above.png", side: 70, nbStates: 9, isRobot: true, offsetX: -5, offsetY: 5, zOrder: 2 },
             garden_robot: { img: "garden_robot.png", side: 80, nbStates: 9, isRobot: true, offsetX: -11, zOrder: 2 },
-            earth: { num: 2, img: "earth.png", side: 60, isContainer: true, zOrder: 0 },
-            flower: { num: 3, img: "flower.png", side: 60, isWithdrawable: true, isObstacle: true, zOrder: 1 },
+            earth: { num: 2, img: "earth.png", side: 60, isContainer: true, isMarkerSoil: true, containerFilter: function(obj) { return obj.isWater !== true; }, zOrder: 0 },
+            flower: { num: 3, img: "flower.png", side: 60, isWithdrawable: true, isFlower: true, isObstacle: true, zOrder: 1 },
             flag: { num: 4, img: "flag.png", side: 60, isExit: true, zOrder: 0},
             fixed_flower: { num: 5, img: "fixed_flower.png", side: 60, isObstacle: true, zOrder: 1 },
-            number: { num: 6, side: 60, zOrder: 1 }
+            number: { num: 6, side: 60, zOrder: 1 },
+            mask: {num: 7, img: "mask.png", side: 60, isMask: true, zOrder: 2 },
+            water: { num: 8, img: "flowers_water.png", side: 60, isWithdrawable: true, isWater: true, zOrder: 1 },
+            marker_dry: { num: 9, img: "marker_dry.png", side: 60, isContainer: true, containerSize: 1, isMarkerDry: true, containerFilter: function(obj) { return obj.isWater === true; }, zOrder: 0 }
          },
          checkEndCondition: robotEndConditions.checkContainersFilled
       },
