@@ -559,7 +559,9 @@ var algoreaInstructionsStrings = {
       extraVariableHelp: "Vous aurez besoin des blocs $0 et $1",
       helpNestedRepeat: "Aide : on peut placer une boucle à l'intérieur d'une boucle !",
       warningEasy: "Si cette version est trop difficile, résolvez d'abord la <b>version 1 étoile</b>. Pour y accéder, cliquez sur l'<b>onglet en haut à gauche</b>.",
-      limitedUses: function(limitedUses,lang,type) {
+      // blockNames: {label, code} of the blocks in the robot lib the task uses (they can differ
+      // between lib versions, like "tourner à gauche" / "pivoter à gauche"), used when available
+      limitedUses: function(limitedUses,lang,type,blockNames) {
          var text = "Votre programme ne peut pas contenir plus de ";
          for(var iElem = 0; iElem < limitedUses.length; iElem++){
             var elemData = limitedUses[iElem];
@@ -592,6 +594,21 @@ var algoreaInstructionsStrings = {
          return text+"."
 
          function instructionName(instr,lang,type) {
+            var name = defaultInstructionName(instr,lang,type);
+            var libNames = blockNames && ((lang == "python") ? blockNames.code : blockNames.label);
+            var libName = libNames && libNames[instr];
+            if(typeof libName != "string" || libName == ""){
+               return name;
+            }
+            if(lang != "python"){
+               return libName.replace(/%\d/g, "...");
+            }
+            // Keep the arguments of the default name, like in "prendre(nbPoissons)"
+            var args = /^[^(\s]+(\(.*\))$/.exec(name);
+            return libName + (args ? args[1] : "()");
+         }
+
+         function defaultInstructionName(instr,lang,type) {
             switch(instr) {
                case "dropObject":
                   switch(type) {

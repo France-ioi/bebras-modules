@@ -121,7 +121,7 @@ function getAlgoreaInstructionsAsHtml(strings, gridInfos, data, level, lang) {
       var shortHTML = "";
       var limitedUses = gridInfos.limitedUses;
       if(limitedUses && Array.isArray(limitedUses)){
-         shortHTML += "<p>"+strings.limitedUses(limitedUses,lang,type)+"</p>";
+         shortHTML += "<p>"+strings.limitedUses(limitedUses,lang,type,getLibBlockNames())+"</p>";
       }
 
       var maxMoves = gridInfos.maxMoves;
@@ -241,6 +241,33 @@ function getAlgoreaInstructionsAsHtml(strings, gridInfos, data, level, lang) {
       }
 
       return html
+   };
+
+   // Labels and code names of the blocks, as the robot lib the task uses defines them
+   function getLibBlockNames() {
+      if(!window.getContext){
+         return null;
+      }
+      try {
+         // getContext completes the infos it gets (itemTypes, newBlocks...): give it a copy,
+         // with the fields it expects to be set
+         var infos = {};
+         for(var key in gridInfos){
+            infos[key] = gridInfos[key];
+         }
+         infos.itemTypes = {};
+         for(var itemType in (gridInfos.itemTypes || {})){
+            infos.itemTypes[itemType] = gridInfos.itemTypes[itemType];
+         }
+         infos.newBlocks = [];
+         var ctx = window.getContext(null, infos);
+         if(ctx && ctx.strings && ctx.strings.label){
+            return { label: ctx.strings.label, code: ctx.strings.code || {} };
+         }
+      } catch(e) {
+         console.error("Error getting the block names:", e);
+      }
+      return null;
    };
 
    function createBiscuitsInstructions() {
