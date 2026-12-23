@@ -2737,8 +2737,8 @@ var getContext = function(display, infos, curLevel) {
       rocket: {
          fr: {
             label: {
-               obstacleRight: "asteroïde à droite",
-               obstacleInFront: "asteroïde devant",
+               obstacleRight: "astéroïde à droite",
+               obstacleInFront: "astéroïde devant",
                onExit: "sur une fusée"
             },
             code: {
