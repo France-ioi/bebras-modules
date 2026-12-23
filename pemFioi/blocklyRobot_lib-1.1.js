@@ -4938,6 +4938,7 @@ es: {
                }, side: 60, isWritable: true, fontColor: "#ffffff", fontBold: true, zOrder: 3, offsetX: -15, offsetY: -14},
             obstacle: { num: 7, img: "reef.png", side: 60, isObstacle: true, zOrder: 0 },
             net: { num: 8, img: "net.png", side: 60, zOrder: 2 },
+            board: { num: 9, side: 60, isWritable: true, fontColor: "#ffffff", fontBold: true, zOrder: 3, offsetX: -14, offsetY: -14 },
          },
          checkEndCondition: robotEndConditions.checkContainersFilled
       },
