@@ -243,24 +243,28 @@ function getAlgoreaInstructionsAsHtml(strings, gridInfos, data, level, lang) {
       return html
    };
 
+   // Context of the robot lib the task uses. getContext completes the infos it gets
+   // (itemTypes, newBlocks...): give it a copy, with the fields it expects to be set
+   function getLibContext() {
+      var infos = {};
+      for(var key in gridInfos){
+         infos[key] = gridInfos[key];
+      }
+      infos.itemTypes = {};
+      for(var itemType in (gridInfos.itemTypes || {})){
+         infos.itemTypes[itemType] = gridInfos.itemTypes[itemType];
+      }
+      infos.newBlocks = [];
+      return window.getContext(null, infos);
+   };
+
    // Labels and code names of the blocks, as the robot lib the task uses defines them
    function getLibBlockNames() {
       if(!window.getContext){
          return null;
       }
       try {
-         // getContext completes the infos it gets (itemTypes, newBlocks...): give it a copy,
-         // with the fields it expects to be set
-         var infos = {};
-         for(var key in gridInfos){
-            infos[key] = gridInfos[key];
-         }
-         infos.itemTypes = {};
-         for(var itemType in (gridInfos.itemTypes || {})){
-            infos.itemTypes[itemType] = gridInfos.itemTypes[itemType];
-         }
-         infos.newBlocks = [];
-         var ctx = window.getContext(null, infos);
+         var ctx = getLibContext();
          if(ctx && ctx.strings && ctx.strings.label){
             return { label: ctx.strings.label, code: ctx.strings.code || {} };
          }
@@ -276,7 +280,8 @@ function getAlgoreaInstructionsAsHtml(strings, gridInfos, data, level, lang) {
       }
 
       var imagesHtml = "";
-      
+      var validImages = [];
+
       // Resolve filter function based on level or global
       var filterSource = subTask.gridInfos.checkFilter;
       var filterFunc = null;
@@ -290,9 +295,8 @@ function getAlgoreaInstructionsAsHtml(strings, gridInfos, data, level, lang) {
       if (filterFunc && window.getContext) {
          try {
             //window.getContext(null,{}).getInfo["itemTypes"]
-            var ctx = window.getContext(null, gridInfos);
+            var ctx = getLibContext();
             var itemTypes = ctx.infos.itemTypes;
-            var validImages = [];
             
             // Get grid data for the first test of the current level to check presence
             var levelData = data[level][0];
