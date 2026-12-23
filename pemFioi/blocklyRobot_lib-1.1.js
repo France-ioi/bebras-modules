@@ -6019,6 +6019,8 @@ es: {
       type: "sensors",
       block: { name: "onContainer", yieldsValue: 'bool' },
       func: function(callback) {
+         var robot = this.getRobot();
+         this.destroyMask(robot.row, robot.col);
          this.callCallback(callback, this.isOn(function(obj) { return obj.isContainer === true;}));
       }
    });
@@ -7336,6 +7338,7 @@ es: {
       }
       var item = context.getRobot();
       var withdrawables = context.getItemsOn(item.row, item.col, function(obj) { return obj.isWithdrawable === true && filter(obj); });
+      context.destroyMask(item.row, item.col);
       if(withdrawables.length == 0) {
          if(errorWhenEmpty)
             throw(context.strings.messages.nothingToPickUp);
@@ -7410,7 +7413,8 @@ es: {
          var item = context.getRobot();
          coords = {row: item.row, col: item.col};
       }
-      
+      context.destroyMask(coords.row, coords.col);
+
       for(var i = 0;i < count;i++) {
          if(context.bag.length == 0) {
             throw(context.strings.messages.emptyBag);
@@ -7577,6 +7581,8 @@ es: {
    };
    
    context.obstacleInFront = function() {
+      var coords = context.coordsInFront();
+      context.destroyMask(coords.row, coords.col);
       return context.isInFront(function(obj) { return obj.isObstacle === true; });
    };
    
