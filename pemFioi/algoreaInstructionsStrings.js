@@ -603,7 +603,15 @@ var algoreaInstructionsStrings = {
             if(lang != "python"){
                return libName.replace(/%\d/g, "...");
             }
-            // Keep the arguments of the default name, like in "prendre(nbPoissons)"
+            // The signature given by the lib description, like "deposer(nbBuches) dépose nbBuches bûches sur la case"
+            var description = blockNames.description && blockNames.description[instr];
+            if(typeof description == "string" && description.indexOf(libName + "(") === 0){
+               var signature = /^[^(\s]+\([^)]*\)/.exec(description);
+               if(signature){
+                  return signature[0];
+               }
+            }
+            // Otherwise keep the arguments of the default name, like in "prendre(nbPoissons)"
             var args = /^[^(\s]+(\(.*\))$/.exec(name);
             return libName + (args ? args[1] : "()");
          }
@@ -711,17 +719,17 @@ var algoreaInstructionsStrings = {
                         if(lang != "python"){
                            return "déposer ... poissons"
                         }
-                        return "déposer(nbPoissons)"
+                        return "deposer(nbPoissons)"
                      case "packages":
                         if(lang != "python"){
                            return "déposer livres"
                         }
-                        return "déposer(nbLivres)"
+                        return "deposer(nbLivres)"
                      case "veterinary":
                         if(lang != "python"){
                            return "donner ... bûches"
                         }
-                        return "donner(nbBûches)"
+                        return "deposer(nbBuches)"
                   }
                case "dropPlatformInFront":
                   if(lang != "python"){

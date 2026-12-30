@@ -266,7 +266,7 @@ function getAlgoreaInstructionsAsHtml(strings, gridInfos, data, level, lang) {
       try {
          var ctx = getLibContext();
          if(ctx && ctx.strings && ctx.strings.label){
-            return { label: ctx.strings.label, code: ctx.strings.code || {} };
+            return { label: ctx.strings.label, code: ctx.strings.code || {}, description: ctx.strings.description || {} };
          }
       } catch(e) {
          console.error("Error getting the block names:", e);
