@@ -6597,7 +6597,8 @@ es: {
          if(hasGrid()) {
             paper = this.raphaelFactory.create("paperMain", "grid", infos.cellSide * context.nbCols * scale, infos.cellSide * context.nbRows * scale);
             resetBoard();
-            resetItems();
+            // No display here: updateScale displays all the items
+            resetItems(false);
             context.updateScale();
          }
          else {
@@ -6617,7 +6618,7 @@ es: {
             paper.remove();
          paper = this.raphaelFactory.create("paperMain", "grid", infos.cellSide * context.nbCols * scale, infos.cellSide * context.nbRows * scale);
          resetBoard();
-         redisplayAllItems();
+         // updateScale displays all the items
          context.updateScale();
          $("#nbMoves").html(context.nbMoves);
       }
@@ -6767,7 +6768,7 @@ es: {
       }
    };
    
-   var resetItems = function() {
+   var resetItems = function(redisplay) {
       context.items = [];
       var itemTypeByNum = {};
       for(var type in infos.itemTypes) {
@@ -6793,7 +6794,7 @@ es: {
          resetItem(initItems[iItem], false);
       }
       
-      if(context.display)
+      if(context.display && redisplay !== false)
          redisplayAllItems();
    };
    
